@@ -1,0 +1,193 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f5f0;
+  color: #333;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+.app {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px 16px 50px;
+}
+
+.app-header {
+  text-align: center;
+  padding: 25px 10px;
+}
+
+.logo { font-size: 42px; }
+
+h1 {
+  margin: 8px 0;
+  font-size: 27px;
+  color: #665344;
+}
+
+.app-header p {
+  color: #888;
+  font-size: 13px;
+}
+
+.summary {
+  display: flex;
+  gap: 12px;
+  margin: 15px 0 22px;
+}
+
+.summary-item {
+  flex: 1;
+  background: white;
+  border-radius: 14px;
+  padding: 17px;
+  text-align: center;
+  box-shadow: 0 2px 8px #00000008;
+}
+
+.summary-item span {
+  display: block;
+  font-size: 25px;
+  font-weight: bold;
+  color: #b58b65;
+}
+
+.summary-item small {
+  color: #888;
+  font-size: 12px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-bottom: 18px;
+}
+
+.tab {
+  border: none;
+  background: #ebe6de;
+  border-radius: 10px;
+  padding: 12px 3px;
+  font-size: 12px;
+  color: #76685a;
+}
+
+.tab.active {
+  background: #9c7b5e;
+  color: white;
+}
+
+.panel {
+  display: none;
+  background: white;
+  border-radius: 16px;
+  padding: 20px 16px;
+  box-shadow: 0 2px 10px #00000008;
+}
+
+.panel.active { display: block; }
+
+h2 {
+  font-size: 19px;
+  margin: 0 0 18px;
+  color: #665344;
+}
+
+label {
+  display: block;
+  margin: 15px 0 7px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #665344;
+}
+
+input, select, textarea {
+  width: 100%;
+  border: 1px solid #e4ded6;
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 16px;
+  background: #fff;
+  color: #333;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+button { cursor: pointer; }
+
+.primary, .secondary {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.primary {
+  background: #9c7b5e;
+  color: white;
+}
+
+.secondary {
+  background: #e9e2d9;
+  color: #665344;
+}
+
+.gift-card, .person-card {
+  border: 1px solid #eee8e0;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+  background: #fff;
+}
+
+.gift-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.gift-card p, .person-card p {
+  margin: 5px 0;
+  color: #777;
+  font-size: 13px;
+}
+
+.gift-photo {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-top: 10px;
+}
+
+.delete-button {
+  border: none;
+  background: #f8e9e6;
+  color: #a34c42;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.notice {
+  font-size: 12px;
+  color: #a07858;
+  line-height: 1.7;
+  margin-top: 20px;
+}
+
+.empty {
+  text-align: center;
+  color: #999;
+  padding: 25px 5px;
+  font-size: 13px;
+}
