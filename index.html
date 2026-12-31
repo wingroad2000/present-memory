@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Present Memory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <section id="account" class="panel active">
+    <header class="app-header">
+      <div class="logo">🎁</div>
+      <h1>Present Memory</h1>
+      <p>大切な贈り物を、思い出と一緒に。</p>
+    </header>
+
+    <h2>家族で使う</h2>
+    <p id="status">ログインしていません</p>
+    <button id="loginButton" class="primary">Googleでログイン</button>
+    <button id="logoutButton" class="secondary" hidden>ログアウト</button>
+    <p id="loginStatus">ログインしていません</p>
+    <p id="accountMessage"></p>
+  </section>
+
+  <div id="mainApp" hidden>
+    <header class="app-header">
+      <div class="logo">🎁</div>
+      <h1>Present Memory</h1>
+      <p>大切な贈り物を、思い出と一緒に。</p>
+    </header>
+
+    <main>
+      <section class="summary">
+        <div class="summary-item">
+          <span id="giftCount">0</span>
+          <small>プレゼント記録</small>
+        </div>
+        <div class="summary-item">
+          <span id="peopleCount">0</span>
+          <small>登録した人</small>
+        </div>
+      </section>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="gifts">🎁 履歴</button>
+        <button class="tab" data-tab="add">＋ 登録</button>
+        <button class="tab" data-tab="people">👥 人物</button>
+        <button class="tab" data-tab="backup">⚙️ 保存</button>
+      </nav>
+
+      <section id="gifts" class="panel active">
+        <h2>プレゼント履歴</h2>
+        <input id="searchInput" type="search" placeholder="プレゼント・人物を検索">
+
+        <label>人物名</label>
+        <select id="personFilter">
+          <option value="">すべての人物</option>
+        </select>
+
+        <label>関係</label>
+        <select id="relationFilter">
+          <option value="all">すべて</option>
+          <option value="given">贈った</option>
+          <option value="received">贈られた</option>
+        </select>
+
+        <div id="giftList"></div>
+      </section>
+
+      <section id="add" class="panel">
+        <h2>プレゼントを登録</h2>
+
+        <label>プレゼント名</label>
+        <input id="giftName" placeholder="例：腕時計">
+
+        <label>贈った人</label>
+        <select id="giver"></select>
+
+        <label>もらった人</label>
+        <select id="receiver"></select>
+
+        <label>日付</label>
+        <input id="giftDate" type="date">
+
+        <label>金額（円）</label>
+        <input id="giftPrice" type="number" placeholder="例：5000">
+
+        <label>写真</label>
+        <input id="giftPhoto" type="file" accept="image/*">
+
+        <label>メモ</label>
+        <textarea id="giftMemo" placeholder="思い出や詳細を記録"></textarea>
+
+        <button id="saveGift" class="primary">プレゼントを保存</button>
+      </section>
+
+      <section id="people" class="panel">
+        <h2>人物管理</h2>
+        <label>名前</label>
+        <input id="personName" placeholder="例：お父さん">
+        <button id="addPerson" class="primary">人物を追加</button>
+        <div id="peopleList"></div>
+      </section>
+
+      <section id="backup" class="panel">
+        <h2>データの保存・復元</h2>
+        <p>データをファイルにバックアップできます。</p>
+        <button id="exportData" class="primary">バックアップを作成</button>
+        <label>バックアップファイルから復元</label>
+        <input id="importFile" type="file" accept=".json,application/json">
+        <button id="importData" class="secondary">データを復元</button>
+        <p class="notice">家族共有データはクラウドに保存されます。</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+</html>
