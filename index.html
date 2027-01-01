@@ -10,19 +10,15 @@
 
 <div class="app">
 
-  <section id="account" class="panel active">
-    <header class="app-header">
-      <div class="logo">🎁</div>
-      <h1>Present Memory</h1>
-      <p>大切な贈り物を、思い出と一緒に。</p>
-    </header>
+  <div class="account-bar">
+    <p id="loginStatus" class="account-status" aria-live="polite">ログインしていません</p>
+    <button id="loginButton" class="primary account-action">Googleでログイン</button>
+    <button id="logoutButton" class="secondary account-action" hidden>ログアウト</button>
+  </div>
 
+  <section id="account" class="panel active">
     <h2>家族で使う</h2>
-    <p id="status">ログインしていません</p>
-    <button id="loginButton" class="primary">Googleでログイン</button>
-    <button id="logoutButton" class="secondary" hidden>ログアウト</button>
-    <p id="loginStatus">ログインしていません</p>
-    <p id="accountMessage"></p>
+    <p id="accountMessage">Googleアカウントでログインしてください。</p>
   </section>
 
   <div id="mainApp" hidden>
