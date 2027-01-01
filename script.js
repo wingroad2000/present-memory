@@ -12,6 +12,7 @@ let currentUser = null;
 let householdId = null;
 let editingGiftId = null;
 let loading = false;
+let giftSort = { key: "date", direction: "desc" };
 
 const $ = id => document.getElementById(id);
 
@@ -262,10 +263,27 @@ function renderPeople() {
       if (error) {
         alert("削除できませんでした：" + error.message);
         return;
-      }
+  function compareGiftValues(a, b, key) {
+  const valueFor = gift => {
+    if (key === "date") return gift.date || "";
+    if (key === "name") return gift.name || "";
+    if (key === "giver") return personName(gift.giverId);
+    if (key === "receiver") return personName(gift.receiverId);
+    if (key === "price") return gift.price === "" || gift.price == null ? null : Number(gift.price);
+    return "";
+  };
 
-      await refreshData();
-    });
+  const left = valueFor(a);
+  const right = valueFor(b);
+
+  // Keep records without a value at the end in either sort direction.
+  if (left == null || left === "") return right == null || right === "" ? 0 : 1;
+  if (right == null || right === "") return -1;
+
+  if (key === "price") return left - right;
+  return String(left).localeCompare(String(right), "ja", {
+    numeric: true,
+    sensitivity: "base"
   });
 }
 
@@ -283,10 +301,8 @@ function renderGifts() {
     ].join(" ").toLowerCase();
 
     if (!text.includes(keyword)) return false;
-
     if (personId && relation === "given" && g.giverId !== personId) return false;
     if (personId && relation === "received" && g.receiverId !== personId) return false;
-
     if (
       personId &&
       relation === "all" &&
@@ -297,6 +313,11 @@ function renderGifts() {
     return true;
   });
 
+  filtered.sort((a, b) => {
+    const result = compareGiftValues(a, b, giftSort.key);
+    return giftSort.direction === "asc" ? result : -result;
+  });
+
   const area = $("giftList");
 
   if (!filtered.length) {
@@ -304,19 +325,61 @@ function renderGifts() {
     return;
   }
 
-  area.innerHTML = filtered.map(g => `
-    <article class="gift-card">
-      <h3>${escapeHTML(g.name)}</h3>
-      <p>📅 ${escapeHTML(g.date || "日付なし")}</p>
-      <p>🎁 贈った人：${escapeHTML(personName(g.giverId))}</p>
-      <p>💝 もらった人：${escapeHTML(personName(g.receiverId))}</p>
-      ${g.price ? `<p>💴 ${Number(g.price).toLocaleString("ja-JP")}円</p>` : ""}
-      ${g.memo ? `<p>${escapeHTML(g.memo)}</p>` : ""}
-      ${g.photo ? `<img class="gift-photo" src="${g.photo}" alt="プレゼント写真">` : ""}
-      <button class="delete-button" data-edit="${escapeHTML(g.id)}">編集</button>
-      <button class="delete-button" data-delete="${escapeHTML(g.id)}">削除</button>
-    </article>
-  `).join("");
+  const sortHeader = (key, label) => {
+    const active = giftSort.key === key;
+    const arrow = active ? (giftSort.direction === "asc" ? "▲" : "▼") : "↕";
+    const sortLabel = active
+      ? (giftSort.direction === "asc" ? "昇順" : "降順")
+      : "並べ替え";
+    return `<button class="sort-button" type="button" data-sort="${key}" aria-label="${label}で${sortLabel}" aria-pressed="${active}">${label}<span aria-hidden="true">${arrow}</span></button>`;
+  };
+
+  area.innerHTML = `
+    <div class="gift-table-scroll" role="region" aria-label="プレゼント履歴一覧（横にスクロールできます）" tabindex="0">
+      <table class="gift-table">
+        <thead>
+          <tr>
+            <th scope="col" aria-sort="${giftSort.key === "date" ? (giftSort.direction === "asc" ? "ascending" : "descending") : "none"}">${sortHeader("date", "日付")}</th>
+            <th scope="col" aria-sort="${giftSort.key === "name" ? (giftSort.direction === "asc" ? "ascending" : "descending") : "none"}">${sortHeader("name", "プレゼント名")}</th>
+            <th scope="col" aria-sort="${giftSort.key === "giver" ? (giftSort.direction === "asc" ? "ascending" : "descending") : "none"}">${sortHeader("giver", "贈った人")}</th>
+            <th scope="col" aria-sort="${giftSort.key === "receiver" ? (giftSort.direction === "asc" ? "ascending" : "descending") : "none"}">${sortHeader("receiver", "もらった人")}</th>
+            <th scope="col" aria-sort="${giftSort.key === "price" ? (giftSort.direction === "asc" ? "ascending" : "descending") : "none"}">${sortHeader("price", "金額")}</th>
+            <th scope="col">メモ</th>
+            <th scope="col">写真・操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map(g => `
+            <tr>
+              <td>${escapeHTML(g.date || "日付なし")}</td>
+              <th scope="row">${escapeHTML(g.name)}</th>
+              <td>${escapeHTML(personName(g.giverId))}</td>
+              <td>${escapeHTML(personName(g.receiverId))}</td>
+              <td class="gift-price">${g.price !== "" && g.price != null ? `${Number(g.price).toLocaleString("ja-JP")}円` : "—"}</td>
+              <td class="gift-memo">${g.memo ? escapeHTML(g.memo) : "—"}</td>
+              <td class="gift-actions">
+                ${g.photo ? `<a class="photo-link" href="${escapeHTML(g.photo)}" target="_blank" rel="noopener noreferrer">写真を見る</a>` : ""}
+                <button class="table-action" data-edit="${escapeHTML(g.id)}">編集</button>
+                <button class="table-action delete-button" data-delete="${escapeHTML(g.id)}">削除</button>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  area.querySelectorAll("[data-sort]").forEach(button => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.sort;
+      if (giftSort.key === key) {
+        giftSort.direction = giftSort.direction === "asc" ? "desc" : "asc";
+      } else {
+        giftSort = { key, direction: "asc" };
+      }
+      renderGifts();
+    });
+  });
 
   area.querySelectorAll("[data-delete]").forEach(button => {
     button.addEventListener("click", async () => {
@@ -358,6 +421,11 @@ function renderGifts() {
       $("saveGift").textContent = "変更を保存";
 
       switchTab("add");
+      window.scrollTo(0, 0);
+    });
+  });
+}
+dd");
       window.scrollTo(0, 0);
     });
   });
