@@ -12,6 +12,7 @@ let currentUser = null;
 let householdId = null;
 let editingGiftId = null;
 let loading = false;
+let giftSort = { key: "date", direction: "desc" };
 
 const $ = id => document.getElementById(id);
 
