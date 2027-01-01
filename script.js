@@ -277,8 +277,7 @@ function renderPeople() {
   const right = valueFor(b);
 
   // Keep records without a value at the end in either sort direction.
-  if (left == null || left === "") return right == null || right === "" ? 0 : 1;
-  if (right == null || right === "") return -1;
+  if (left == null || left === "" || right == null || right === "") return null;
 
   if (key === "price") return left - right;
   return String(left).localeCompare(String(right), "ja", {
@@ -315,6 +314,13 @@ function renderGifts() {
 
   filtered.sort((a, b) => {
     const result = compareGiftValues(a, b, giftSort.key);
+    if (result == null) {
+      const aValue = giftSort.key === "price" ? a.price : (giftSort.key === "date" ? a.date : giftSort.key === "name" ? a.name : giftSort.key === "giver" ? personName(a.giverId) : personName(a.receiverId));
+      const bValue = giftSort.key === "price" ? b.price : (giftSort.key === "date" ? b.date : giftSort.key === "name" ? b.name : giftSort.key === "giver" ? personName(b.giverId) : personName(b.receiverId));
+      const aEmpty = aValue == null || aValue === "";
+      const bEmpty = bValue == null || bValue === "";
+      return aEmpty === bEmpty ? 0 : aEmpty ? 1 : -1;
+    }
     return giftSort.direction === "asc" ? result : -result;
   });
 
