@@ -152,6 +152,7 @@ function showLoggedOut() {
   $("loginStatus").textContent = "ログインしていません";
   $("loginButton").hidden = false;
   $("logoutButton").hidden = true;
+  $("account").hidden = false;
   $("mainApp").hidden = true;
   showMessage("Googleアカウントでログインしてください。");
 }
@@ -208,12 +209,14 @@ async function handleSession(session) {
 
     if (!membership) {
       householdId = null;
+      $("account").hidden = false;
       $("mainApp").hidden = true;
       showMessage("このGoogleアカウントはまだ家族グループに登録されていません。管理者に登録を依頼してください。");
       return;
     }
 
     householdId = membership.household_id;
+    $("account").hidden = true;
     $("mainApp").hidden = false;
     showMessage("家族グループに接続しました。");
 
@@ -222,6 +225,7 @@ async function handleSession(session) {
 
   } catch (error) {
     console.error(error);
+    $("account").hidden = false;
     $("mainApp").hidden = true;
     showMessage("接続エラー：" + error.message);
   }
