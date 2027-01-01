@@ -72,7 +72,6 @@ async function loadFamilyMembers() {
   const area = $("familyMembers");
   const message = $("familyMessage");
   area.innerHTML = '<p class="empty">読み込み中…</p>';
-  message.textContent = "";
 
   try {
     const result = await callFamilyManagement({ action: "list" });
