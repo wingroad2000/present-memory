@@ -62,7 +62,7 @@ h1 {
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 5px;
   margin-bottom: 18px;
 }
@@ -284,4 +284,54 @@ button { cursor: pointer; }
   background: #f8e9e6;
   color: #a34c42;
   border-color: transparent;
+}
+
+.family-message {
+  min-height: 1.5em;
+  margin: 12px 0;
+  color: #665344;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.family-subheading {
+  margin: 26px 0 8px;
+  color: #665344;
+  font-size: 15px;
+}
+
+.family-member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid #eee8e0;
+}
+
+.family-member-email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #555;
+  font-size: 14px;
+}
+
+.family-remove-button {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.family-admin-badge {
+  flex: 0 0 auto;
+  color: #665344;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 380px) {
+  .tab {
+    font-size: 10px;
+    padding-left: 1px;
+    padding-right: 1px;
+  }
 }
