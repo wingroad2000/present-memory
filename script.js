@@ -12,7 +12,6 @@ let currentUser = null;
 let householdId = null;
 let editingGiftId = null;
 let loading = false;
-let giftSort = { key: "date", direction: "desc" };
 
 const $ = id => document.getElementById(id);
 
@@ -263,7 +262,14 @@ function renderPeople() {
       if (error) {
         alert("削除できませんでした：" + error.message);
         return;
-  function compareGiftValues(a, b, key) {
+      }
+
+      await refreshData();
+    });
+  });
+}
+
+function compareGiftValues(a, b, key) {
   const valueFor = gift => {
     if (key === "date") return gift.date || "";
     if (key === "name") return gift.name || "";
@@ -275,8 +281,6 @@ function renderPeople() {
 
   const left = valueFor(a);
   const right = valueFor(b);
-
-  // Keep records without a value at the end in either sort direction.
   if (left == null || left === "" || right == null || right === "") return null;
 
   if (key === "price") return left - right;
@@ -315,8 +319,15 @@ function renderGifts() {
   filtered.sort((a, b) => {
     const result = compareGiftValues(a, b, giftSort.key);
     if (result == null) {
-      const aValue = giftSort.key === "price" ? a.price : (giftSort.key === "date" ? a.date : giftSort.key === "name" ? a.name : giftSort.key === "giver" ? personName(a.giverId) : personName(a.receiverId));
-      const bValue = giftSort.key === "price" ? b.price : (giftSort.key === "date" ? b.date : giftSort.key === "name" ? b.name : giftSort.key === "giver" ? personName(b.giverId) : personName(b.receiverId));
+      const valueFor = gift => {
+        if (giftSort.key === "price") return gift.price;
+        if (giftSort.key === "date") return gift.date;
+        if (giftSort.key === "name") return gift.name;
+        if (giftSort.key === "giver") return personName(gift.giverId);
+        return personName(gift.receiverId);
+      };
+      const aValue = valueFor(a);
+      const bValue = valueFor(b);
       const aEmpty = aValue == null || aValue === "";
       const bEmpty = bValue == null || bValue === "";
       return aEmpty === bEmpty ? 0 : aEmpty ? 1 : -1;
@@ -325,7 +336,6 @@ function renderGifts() {
   });
 
   const area = $("giftList");
-
   if (!filtered.length) {
     area.innerHTML = '<p class="empty">該当するプレゼント記録がありません。</p>';
     return;
@@ -361,7 +371,7 @@ function renderGifts() {
               <th scope="row">${escapeHTML(g.name)}</th>
               <td>${escapeHTML(personName(g.giverId))}</td>
               <td>${escapeHTML(personName(g.receiverId))}</td>
-              <td class="gift-price">${g.price !== "" && g.price != null ? `${Number(g.price).toLocaleString("ja-JP")}円` : "—"}</td>
+              <td class="gift-price">${g.price !== "" && g.price != null ? Number(g.price).toLocaleString("ja-JP") + "円" : "—"}</td>
               <td class="gift-memo">${g.memo ? escapeHTML(g.memo) : "—"}</td>
               <td class="gift-actions">
                 ${g.photo ? `<a class="photo-link" href="${escapeHTML(g.photo)}" target="_blank" rel="noopener noreferrer">写真を見る</a>` : ""}
@@ -427,11 +437,6 @@ function renderGifts() {
       $("saveGift").textContent = "変更を保存";
 
       switchTab("add");
-      window.scrollTo(0, 0);
-    });
-  });
-}
-dd");
       window.scrollTo(0, 0);
     });
   });
