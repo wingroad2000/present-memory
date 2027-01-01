@@ -2,6 +2,7 @@ const SUPABASE_URL = "https://rihhavbjhkazmnzoxxza.supabase.co";
 const SUPABASE_KEY = "sb_publishable_d5_M_Uho9g7wWT92oxYAfA__1yST3gb";
 const HOUSEHOLD_ID = "b16a6558-f9b0-4472-b7d6-eae3c8bea8ac";
 const REDIRECT_URL = "https://wingroad2000.github.io/present-memory/";
+const FAMILY_FUNCTION_URL = SUPABASE_URL + "/functions/v1/manage-household-members";
 const BUCKET = "present-photos";
 
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -42,6 +43,100 @@ function switchTab(tabName) {
   document.querySelectorAll("#mainApp .panel").forEach(panel => {
     panel.classList.toggle("active", panel.id === tabName);
   });
+
+  if (tabName === "family" && currentUser) {
+    loadFamilyMembers();
+  }
+}
+
+async function callFamilyManagement(payload) {
+  const { data: { session } } = await client.auth.getSession();
+  if (!session?.access_token) throw new Error("ログイン状態を確認してください。");
+
+  const response = await fetch(FAMILY_FUNCTION_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + session.access_token
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "家族ログイン設定を読み込めませんでした。");
+  return result;
+}
+
+async function loadFamilyMembers() {
+  const area = $("familyMembers");
+  const message = $("familyMessage");
+  area.innerHTML = '<p class="empty">読み込み中…</p>';
+
+  try {
+    const result = await callFamilyManagement({ action: "list" });
+    if (!result.members || !result.members.length) {
+      area.innerHTML = '<p class="empty">家族メンバーが見つかりません。</p>';
+      return;
+    }
+
+    area.innerHTML = result.members.map(member => {
+      const action = member.isAdmin
+        ? '<span class="family-admin-badge">管理者</span>'
+        : '<button class="delete-button family-remove-button" data-remove-member="' + escapeHTML(member.user_id) + '">解除</button>';
+      return '<div class="family-member"><span class="family-member-email">' +
+        escapeHTML(member.email || "メールアドレスを確認できません") +
+        '</span>' + action + '</div>';
+    }).join("");
+
+    area.querySelectorAll("[data-remove-member]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const member = result.members.find(item => item.user_id === button.dataset.removeMember);
+        if (!member || !confirm((member.email || "このメンバー") + "の家族グループ利用を解除しますか？")) return;
+
+        button.disabled = true;
+        try {
+          await callFamilyManagement({ action: "remove", user_id: member.user_id });
+          message.textContent = "家族グループから解除しました。";
+          await loadFamilyMembers();
+        } catch (error) {
+          message.textContent = error.message;
+          button.disabled = false;
+        }
+      });
+    });
+  } catch (error) {
+    area.innerHTML = "";
+    message.textContent = error.message;
+  }
+}
+
+async function inviteFamilyMember() {
+  const input = $("familyInviteEmail");
+  const button = $("familyInviteButton");
+  const email = input.value.trim().toLowerCase();
+  const message = $("familyMessage");
+
+  if (!email || !input.validity.valid) {
+    message.textContent = "有効なGoogleメールアドレスを入力してください。";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "招待を処理しています…";
+
+  try {
+    const result = await callFamilyManagement({ action: "invite", email });
+    input.value = "";
+    message.textContent = result.invitationSent
+      ? email + " に招待メールを送りました。"
+      : email + " は登録済みのため、家族グループに追加しました。アプリのリンクを共有してください。";
+    await loadFamilyMembers();
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function showMessage(message) {
@@ -756,6 +851,7 @@ function initializeApp() {
   $("addPerson").addEventListener("click", addPerson);
   $("exportData").addEventListener("click", exportData);
   $("importData").addEventListener("click", importData);
+  $("familyInviteButton").addEventListener("click", inviteFamilyMember);
 
   startApp();
 }
