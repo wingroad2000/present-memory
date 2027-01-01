@@ -49,6 +49,7 @@
         <button class="tab" data-tab="add">＋ 登録</button>
         <button class="tab" data-tab="people">👥 人物</button>
         <button class="tab" data-tab="backup">⚙️ 保存</button>
+        <button class="tab" data-tab="family">👨‍👩‍👧 家族設定</button>
       </nav>
 
       <section id="gifts" class="panel active">
@@ -113,6 +114,16 @@
         <input id="importFile" type="file" accept=".json,application/json">
         <button id="importData" class="secondary">データを復元</button>
         <p class="notice">家族共有データはクラウドに保存されます。</p>
+      <section id="family" class="panel">
+        <h2>家族ログイン管理</h2>
+        <p>管理者は家族のGoogleアカウントをメールアドレスで招待したり、利用を解除したりできます。</p>
+        <p id="familyMessage" class="family-message" role="status" aria-live="polite"></p>
+        <label for="familyInviteEmail">招待するGoogleメールアドレス</label>
+        <input id="familyInviteEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+        <button id="familyInviteButton" class="primary">家族に招待・追加</button>
+        <h3 class="family-subheading">利用メンバー</h3>
+        <div id="familyMembers"></div>
+      </section>
       </section>
     </main>
   </div>
